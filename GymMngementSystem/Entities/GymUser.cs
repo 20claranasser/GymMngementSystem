@@ -10,7 +10,7 @@ namespace GymMangmentSystem.Entities
         public string Email { get; set; }
         public int phone { get; set; }
 
-        public DateTime DateOfBirth { get; set; }
+        public DateOnly DateOfBirth { get; set; }
         public int MyProperty { get; set; }
 
         public Adress adress { get; set; }
