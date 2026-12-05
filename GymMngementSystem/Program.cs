@@ -1,5 +1,6 @@
-
+using AutoMapper;
 using GymManagement.Repositories.Classes;
+using GymMangmentSystem.Profiles;
 using GymMangmentSystem.Reprositories.Classes;
 using GymMangmentSystem.Reprositories.Interfaces;
 using GymMangmentSystem.Services.Classes;
@@ -11,28 +12,38 @@ namespace GymMangmentSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Register MVC
             builder.Services.AddControllersWithViews();
 
-            // Register Services
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-            // Register Repositories
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-            // Register DbContext
             builder.Services.AddDbContext<GymDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")
                 )
             );
 
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddAutoMapper(options =>
+            {
+                options.AddProfile(new MappigProfile());
+            });
+
             var app = builder.Build();
+
+            await app.MigrationAndSeedData();
 
             if (!app.Environment.IsDevelopment())
             {
@@ -47,10 +58,8 @@ namespace GymMangmentSystem
 
             app.UseAuthorization();
 
-            // Attribute routes, including /Members
             app.MapControllers();
 
-            // Conventional MVC routes
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
