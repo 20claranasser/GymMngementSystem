@@ -3,6 +3,6 @@
     public enum  Gender
     {
         Male,
-        FeMale,
+        Female
     }
 }

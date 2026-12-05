@@ -1,0 +1,102 @@
+@model GymMangmentSystem.ViewModels.Trainers.CreateTrainerViewModel
+@using GymMangmentSystem.Entities.Enums
+
+@{
+    ViewData["Title"] = "Add Trainer";
+}
+
+<div class="card-r">
+    <div class="card-head">
+        <h2>Add New Trainer</h2>
+    </div>
+
+    <form asp-controller="Trainers" asp-action="Create" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <label asp-for="Name">Full Name</label>
+                <input asp-for="Name" class="input-r" placeholder="Enter trainer name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" class="input-r" placeholder="Enter email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="Phone">Phone</label>
+                <input asp-for="Phone" class="input-r" placeholder="Enter phone number" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="DateOfBirth">Date of Birth</label>
+                <input asp-for="DateOfBirth" type="date" class="input-r" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="Gender">Gender</label>
+                <select asp-for="Gender"
+                        asp-items="Html.GetEnumSelectList<Gender>()"
+                        class="input-r">
+                    <option value="">Select Gender</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="speciality">Speciality</label>
+                <select asp-for="speciality"
+                        asp-items="Html.GetEnumSelectList<Speciality>()"
+                        class="input-r">
+                    <option value="">Select Speciality</option>
+                </select>
+                <span asp-validation-for="speciality" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="BuildingNumber">Building Number</label>
+                <input asp-for="BuildingNumber" type="number" class="input-r" />
+                <span asp-validation-for="BuildingNumber" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="Street">Street</label>
+                <input asp-for="Street" class="input-r" placeholder="Enter street" />
+                <span asp-validation-for="Street" class="text-danger"></span>
+            </div>
+
+            <div class="info-item">
+                <label asp-for="City">City</label>
+                <input asp-for="City" class="input-r" placeholder="Enter city" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="actions" style="margin-top:20px">
+            <button type="submit" class="btn-r btn-primary">
+                Save Trainer
+            </button>
+
+            <a asp-controller="Trainers"
+               asp-action="Index"
+               class="btn-r btn-outline-r">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

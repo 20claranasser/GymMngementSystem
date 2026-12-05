@@ -19,11 +19,10 @@ namespace GymMangmentSystem.Services.Classes
         }
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepository.GetALLAsync(ct);
+            var plans = await _planRepository.GetAllAsync(ct);
 
             var planViewModels = plans.Select(P => new PlanViewModel()
             {
-
                 Id = P.ID,
                 Name = P.Name,
                 Description = P.Description,
@@ -31,6 +30,7 @@ namespace GymMangmentSystem.Services.Classes
                 IsActive = P.isActive,
                 Price = P.price,
             });
+
             return planViewModels;
         }
 
@@ -64,27 +64,17 @@ namespace GymMangmentSystem.Services.Classes
 
         public async Task<bool> ToggleActivationAsync(int id, CancellationToken ct = default)
         {
-            var plan = await this._planRepository.GetByIdAsync(id, ct);
+            var plan = await _planRepository.GetByIdAsync(id, ct);
 
-            if (plan is null )
-            {
+            if (plan is null)
                 return false;
-            }
 
-            var HasCurrentMembershipsAsync = await _membershipRepository.AnyAsync(
-                m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-
-            if (HasCurrentMembershipsAsync)
-            {
-                return false;
-            }
             plan.isActive = !plan.isActive;
-            plan.UpdateAt = DateTime.Now;
-            return await _planRepository.UpdateAsync(ct)>0;
-            
+
+            return await _planRepository.UpdateAsync(plan, ct) > 0;
         }
 
-       
+
 
         public async Task<bool> UpdatePlanAsync(int id, UpdatePlanViewModel viewModel, CancellationToken ct = default)
         {
@@ -110,7 +100,7 @@ namespace GymMangmentSystem.Services.Classes
             plan.DurationDays = viewModel.DurationDays;
             plan.UpdateAt = DateTime.Now;
             // Save Changes
-            var result = await _planRepository.UpdateAsync(ct);
+            var result = await _planRepository.UpdateAsync(plan, ct);
             return result > 0;
         }
     }

@@ -8,8 +8,7 @@ namespace GymMangmentSystem.Entities
         public string Name { get; set; }
 
         public string Email { get; set; }
-        public int phone { get; set; }
-
+        public string phone { get; set; } = null!;
         public DateOnly DateOfBirth { get; set; }
         public int MyProperty { get; set; }
 

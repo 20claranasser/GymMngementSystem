@@ -37,8 +37,8 @@ namespace GymMangmentSystem.Migrations
                         .HasColumnName("JoinDate")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -72,7 +72,6 @@ namespace GymMangmentSystem.Migrations
                                 .HasColumnType("int");
 
                             b1.Property<string>("city")
-                                .IsRequired()
                                 .HasColumnType("nvarchar(max)");
 
                             b1.Property<string>("street")
@@ -237,8 +236,8 @@ namespace GymMangmentSystem.Migrations
                         .HasColumnName("HireDate")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -272,7 +271,6 @@ namespace GymMangmentSystem.Migrations
                                 .HasColumnType("int");
 
                             b1.Property<string>("city")
-                                .IsRequired()
                                 .HasColumnType("nvarchar(max)");
 
                             b1.Property<string>("street")

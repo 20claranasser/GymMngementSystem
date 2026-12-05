@@ -1,4 +1,6 @@
-﻿namespace GymMangmentSystem.ViewModels.Members
+﻿using GymMangmentSystem.Entities;
+
+namespace GymMangmentSystem.ViewModels.Members
 {
     public class MemberViewModel
     {
@@ -7,5 +9,6 @@
         public string Email { get; set; }
         public string Phone { get; set; }
         public string Gender { get; set; }
+        
     }
 }

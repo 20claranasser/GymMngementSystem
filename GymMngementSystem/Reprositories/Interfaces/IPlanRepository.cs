@@ -2,12 +2,7 @@
 
 namespace GymMangmentSystem.Reprositories.Interfaces
 {
-    public interface IPlanRepository
+    public interface IPlanRepository : IGenericRepository<Plan>
     {
-        Task<IEnumerable<Plan>> GetALLAsync(CancellationToken ct = default);
-
-        Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default);
-
-        Task<int> UpdateAsync(CancellationToken ct = default);
     }
 }

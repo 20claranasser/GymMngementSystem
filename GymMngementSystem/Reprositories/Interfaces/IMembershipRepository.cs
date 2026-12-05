@@ -3,9 +3,8 @@ using GymMangmentSystem.Entities;
 
 namespace GymMangmentSystem.Reprositories.Interfaces
 {
-    public interface IMembershipRepository
+    public interface IMembershipRepository : IGenericRepository<MemberShip>
     {
-
-       Task<bool> AnyAsync(Expression<Func<MemberShip, bool>> predicate, CancellationToken ct = default);
+        Task<IEnumerable<MemberShip>> GetAl1MembershipsWithMemberAndPlanAsync(Expression<Func<MemberShip, bool>>? predciate = null, CancellationToken ct = default);
     }
 }
