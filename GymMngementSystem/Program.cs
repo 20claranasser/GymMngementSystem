@@ -35,6 +35,7 @@ namespace GymMangmentSystem
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<IMembershipService, MembershipService>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IAttatchmentService, AttatchmentService>();
 
             builder.Services.AddAutoMapper(options =>
             {
@@ -44,6 +45,26 @@ namespace GymMangmentSystem
             var app = builder.Build();
 
             await app.MigrationAndSeedData();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider
+                    .GetRequiredService<GymDbContext>();
+
+                var connection = db.Database.GetDbConnection();
+
+                Console.WriteLine("========== DATABASE CHECK ==========");
+
+                Console.WriteLine($"Server: {connection.DataSource}");
+
+                Console.WriteLine($"Database: {connection.Database}");
+
+                Console.WriteLine(
+                    $"Plans count: {await db.Plans.CountAsync()}"
+                );
+
+                Console.WriteLine("====================================");
+            }
 
             if (!app.Environment.IsDevelopment())
             {
