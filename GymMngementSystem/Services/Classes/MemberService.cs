@@ -1,11 +1,9 @@
-﻿
-using AutoMapper;
-using AutoMapper.Execution;
+﻿using AutoMapper;
 using GymMangmentSystem.Entities;
-using GymMangmentSystem.Reprositories.Classes;
 using GymMangmentSystem.Reprositories.Interfaces;
 using GymMangmentSystem.Services.Interface;
 using GymMangmentSystem.ViewModels.Members;
+using System.Net;
 
 namespace GymMangmentSystem.Services.Classes
 {
@@ -14,99 +12,189 @@ namespace GymMangmentSystem.Services.Classes
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
         private readonly IMapper _mapper;
+        private readonly IAttatchmentService _attatchmentService;
+
         public MemberService(
             IMemberRepository memberRepository,
             IMembershipRepository membershipRepository,
-            IMapper mapper
-            )
+            IMapper mapper,
+            IAttatchmentService attatchmentService)
         {
             _memberRepository = memberRepository;
             _membershipRepository = membershipRepository;
             _mapper = mapper;
+            _attatchmentService = attatchmentService;
         }
-        public async Task<bool> CreateMemberAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
+
+
+
+
+
+        public async Task<string> CreateMemberAsync(
+            CreateMemberViewModel createMember,
+            CancellationToken ct = default)
         {
-            // Validation For Email And Phone
-            if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email, ct))
-                return false;
+            // 1. Check duplicate email or phone
+            if (await _memberRepository.AnyAsync(
+                    m => m.Email == createMember.Email, ct)
+                ||
+                await _memberRepository.AnyAsync(
+                    m => m.phone == createMember.Phone, ct))
+            {
+                return "DuplicateEmailOrPhone";
+            }
 
-            if (await _memberRepository.AnyAsync(M => M.phone == createMember.Phone, ct))
-                return false;
+            // 2. Upload Photo
+            if (createMember.PhotoFile == null ||
+                createMember.PhotoFile.Length == 0)
+            {
+                return "PhotoUploadFailed";
+            }
 
-            // Mapping
-            var member = _mapper.Map<GymMangmentSystem.Entities.Member>(createMember);
+            using var photoStream = createMember.PhotoFile.OpenReadStream();
 
-            return await _memberRepository.AddAsync(member, ct) > 0;
+            var photo = await _attatchmentService.UploadAsync(
+                photoStream,
+                createMember.PhotoFile.FileName,
+                "Memberfile",
+                ct);
+
+            if (string.IsNullOrEmpty(photo))
+                return "PhotoUploadFailed";
+
+            // 3. Map ViewModel to Entity
+            var member = _mapper.Map<Member>(createMember);
+
+            // 4. Assign Photo
+            member.photo = photo;
+
+            // 5. Assign Address
+            member.adress = new Adress
+            {
+                BuildingNumber = createMember.BuildingNumber,
+                street = createMember.Street,
+                city = createMember.City
+            };
+
+            // 6. Save Member
+            try
+            {
+                var result = await _memberRepository.AddAsync(member, ct);
+
+                if (result <= 0)
+                {
+                    _attatchmentService.Delete(photo, "Memberfile");
+                    return "SaveFailed";
+                }
+
+                return "Success";
+            }
+            catch
+            {
+                _attatchmentService.Delete(photo, "Memberfile");
+                throw;
+            }
         }
-        public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync( CancellationToken ct = default)
+
+
+        public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(
+            CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllAsync(ct);
 
-            //return members.Select(m => new MemberViewModel
-            //{
-            //    Id = m.ID,
-            //    Name = m.Name,
-            //    Email = m.Email,
-            //    Phone = m.phone.ToString(),
-            //    Gender = m.Gender.ToString()
-            //}).ToList();
-            var MemberViewModel = _mapper.Map<IEnumerable<MemberViewModel>>(members);
-            return MemberViewModel;
+            return _mapper.Map<IEnumerable<MemberViewModel>>(members);
         }
-        public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
+
+        public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(
+            int id,
+            CancellationToken ct = default)
         {
-            var member = await _memberRepository.GetByIdAsync(id, ct);
-            if (member == null) return null;
-            var memberViewModel = _mapper.Map<MemberDetailsViewModel>(member);
-            return memberViewModel;
+            var member = await _memberRepository
+                .GetMemberWithCurrentOrUpcomingMembershipAsync(
+                    id, DateTime.Now, ct);
+
+            if (member == null)
+                return null;
+
+            return _mapper.Map<MemberDetailsViewModel>(member);
         }
-        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+
+        public async Task<bool> DeleteMemberAsync(
+            int id,
+            CancellationToken ct = default)
         {
             var member = await _memberRepository.FirstOrDefaultAsync(
-                M => M.ID == id, true, ct);
+                m => m.ID == id, true, ct);
 
-            if (member is null)
+            if (member == null)
                 return false;
 
-            var flag = await _membershipRepository.AnyAsync(
-                M => M.MemberId == id && M.EndDate > DateTime.Now, ct);
+            bool hasActiveMembership =
+                await _membershipRepository.AnyAsync(
+                    m => m.MemberId == id &&
+                         m.EndDate > DateTime.Now, ct);
 
-            if (flag)
+            if (hasActiveMembership)
                 return false;
-
-            return await _memberRepository.UpdateAsync(member, ct) > 0;
-        }
-        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
-        {
-            var member = await _memberRepository.FirstOrDefaultAsync(M => M.ID == id, ct: ct);
-            if (member is null) return null;
-
-            // Mapping
-
-            var memberViewModel = new UpdateMemberViewModel()
+            var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+            if (result)
             {
+                _attatchmentService.Delete(member.photo, "Memberfile");
+            }
+            return result;
+        }
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(
+            int id,
+            CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(
+                m => m.ID == id, ct: ct);
 
+            if (member == null)
+                return null;
+
+            return new UpdateMemberViewModel
+            {
                 Name = member.Name,
                 Email = member.Email,
                 Phone = member.phone,
                 BuildingNumber = member.adress.BuildingNumber,
                 Street = member.adress.street,
-                City = member.adress.city,
+                City = member.adress.city
             };
-
-               return memberViewModel;
         }
-        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel updateMember, CancellationToken ct = default)
+
+        public async Task<bool> UpdateMemberAsync(
+            int id,
+            UpdateMemberViewModel updateMember,
+            CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefaultAsync(M => M.ID == id, true, ct);
-            if (member is null) return false;
+            var member = await _memberRepository.FirstOrDefaultAsync(
+                m => m.ID == id, true, ct);
 
-            if (await _memberRepository.AnyAsync(M => M.Email == updateMember.Email && M.ID != id, ct)) return false;
-            if (await _memberRepository.AnyAsync(M => M.phone == updateMember.Phone && M.ID != id, ct)) return false;
+            if (member == null)
+                return false;
 
+            bool emailExists = await _memberRepository.AnyAsync(
+                m => m.Email == updateMember.Email && m.ID != id, ct);
 
-            _mapper.Map(updateMember,member);
+            if (emailExists)
+                return false;
+
+            bool phoneExists = await _memberRepository.AnyAsync(
+                m => m.phone == updateMember.Phone && m.ID != id, ct);
+
+            if (phoneExists)
+                return false;
+
+            _mapper.Map(updateMember, member);
+
             return await _memberRepository.UpdateAsync(member, ct) > 0;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _memberRepository.GetPhotoAsync(memberId, ct);
         }
     }
 }

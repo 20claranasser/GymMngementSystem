@@ -2,6 +2,7 @@
 using GymMangmentSystem.ViewModels.Plans;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using GymMngementSystem.Contexts;
 
 namespace GymMangmentSystem.Controllers
 {

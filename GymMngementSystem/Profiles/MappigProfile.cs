@@ -54,9 +54,14 @@ namespace GymMangmentSystem.Profiles
         private void MapMembership()
         {
             CreateMap<MemberShip, MembershipViewModel>()
-            .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Member.Name))
-            .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Plan.Name))
-            ;
+                .ForMember(D => D.MemberName,
+                    opt => opt.MapFrom(S => S.Member.Name))
+                .ForMember(D => D.PlanName,
+                    opt => opt.MapFrom(S => S.Plan.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+
+            CreateMap<Plan, PlantSelectListViewModel>();
         }
     }
 }
