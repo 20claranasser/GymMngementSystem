@@ -73,6 +73,17 @@ namespace GymMangmentSystem.Reprositories.Classes
                 .FindAsync(new object[] { id }, ct);
         }
 
+        public async Task<int> CountAsync(
+            Expression<Func<TEntity, bool>>? predicate = null,
+            CancellationToken ct = default)
+        {
+            var query = _dbContext.Set<TEntity>().AsNoTracking();
+
+            return predicate is null
+                ? await query.CountAsync(ct)
+                : await query.CountAsync(predicate, ct);
+        }
+
         public async Task<int> UpdateAsync(
             TEntity entity,
             CancellationToken ct = default)

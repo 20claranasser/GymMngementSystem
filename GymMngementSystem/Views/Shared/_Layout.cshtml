@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/route.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
 </head>
 <body>
     <div class="app">
@@ -56,6 +57,20 @@
                 </div>
                 <div class="topbar-right">
                     <span class="date-chip"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dddd, d MMM yyyy")</span>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        var userName = User.Identity.Name ?? "User";
+                        <div class="user-chip">
+                            <span class="user-initial">@userName.Substring(0, 1).ToUpper()</span>
+                            <span class="user-meta">
+                                <b>@userName</b>
+                                <small>@(User.IsInRole("SuperAdmin") ? "Super admin" : "Admin")</small>
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="logout-btn" title="Logout" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
+                            </form>
+                        </div>
+                    }
                 </div>
             </header>
 
@@ -64,6 +79,8 @@
             </main>
         </div>
     </div>
+
+    <partial name="_Toasts" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

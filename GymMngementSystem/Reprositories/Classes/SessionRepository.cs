@@ -1,6 +1,7 @@
 ﻿using GymMangmentSystem.Entities;
 using GymMangmentSystem.Reprositories.Interfaces;
 using GymMngementSystem.Contexts;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymMangmentSystem.Reprositories.Classes
 {
@@ -12,19 +13,21 @@ namespace GymMangmentSystem.Reprositories.Classes
 
         public IEnumerable<Session> GetAllWithTrainer()
             => _dbContext.Sessions
+                         .AsNoTracking()
                          .Include(s => s.Trainer)
                          .OrderBy(s => s.startDate)
                          .ToList();
 
         public Session? GetByIdWithTrainer(int id)
             => _dbContext.Sessions
+                         .AsNoTracking()
                          .Include(s => s.Trainer)
-                         .FirstOrDefault(s => s.Id == id);
+                         .FirstOrDefault(s => s.ID == id);
 
         public bool HasTrainerConflict(int trainerId, DateTime start, DateTime end, int? excludeSessionId = null)
             => _dbContext.Sessions.Any(s =>
                    s.TrainerId == trainerId
-                   && (excludeSessionId == null || s.Id != excludeSessionId)
+                   && (excludeSessionId == null || s.ID != excludeSessionId)
                    && s.startDate < end && start < s.endDate);   // time ranges overlap
     }
 }

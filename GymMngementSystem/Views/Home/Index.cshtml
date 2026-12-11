@@ -1,16 +1,92 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model AnalyticsViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-
-<main class="content">
-
-    <div class="text-center">
-        <h1 class="display-4">Welcome</h1>
-        <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@* 1. Hero — greets the signed-in user *@
+<div class="hero">
+    <div style="position:relative;z-index:1">
+        <h1>Welcome back, @(User.Identity?.Name) 👋</h1>
+        <p>Here is what is happening in the gym today.</p>
     </div>
-</main>
+    <div class="hero-actions">
+        <a class="btn-r light" asp-controller="Members" asp-action="Create"><i class="bi bi-person-plus"></i> Add member</a>
+        <a class="btn-r glass" asp-controller="Membership" asp-action="Create"><i class="bi bi-card-checklist"></i> New membership</a>
+    </div>
+</div>
 
+@* 2. KPI cards — counted in the database *@
+<div class="kpi-grid">
+    <div class="card-r kpi">
+        <div class="kpi-icon"><i class="bi bi-people"></i></div>
+        <div><div class="kpi-value">@Model.TotalMembers</div><div class="kpi-label">Total members</div></div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon ok"><i class="bi bi-person-check"></i></div>
+        <div><div class="kpi-value">@Model.ActiveMembers</div><div class="kpi-label">Active members</div></div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon info"><i class="bi bi-person-badge"></i></div>
+        <div><div class="kpi-value">@Model.Trainers</div><div class="kpi-label">Trainers</div></div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon info"><i class="bi bi-calendar-plus"></i></div>
+        <div><div class="kpi-value">@Model.UpcomingSessions</div><div class="kpi-label">Upcoming sessions</div></div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon warn"><i class="bi bi-lightning-charge"></i></div>
+        <div><div class="kpi-value">@Model.OngoingSessions</div><div class="kpi-label">Ongoing sessions</div></div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon mute"><i class="bi bi-calendar-check"></i></div>
+        <div><div class="kpi-value">@Model.CompletedSessions</div><div class="kpi-label">Completed sessions</div></div>
+    </div>
+</div>
 
+<div class="split">
+    @* 3. Sessions — one stacked bar + legend *@
+    <div class="card-r">
+        <div class="card-head">
+            <h2>Sessions</h2>
+            <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">@Model.TotalSessions total</span>
+        </div>
+        <div class="card-pad">
+            <div class="stack-bar">
+                <span style="width:@(Model.SessionPercent(Model.UpcomingSessions).ToString(System.Globalization.CultureInfo.InvariantCulture))%;background:var(--info)"></span>
+                <span style="width:@(Model.SessionPercent(Model.OngoingSessions).ToString(System.Globalization.CultureInfo.InvariantCulture))%;background:var(--warn)"></span>
+                <span style="width:@(Model.SessionPercent(Model.CompletedSessions).ToString(System.Globalization.CultureInfo.InvariantCulture))%;background:var(--mute)"></span>
+            </div>
+            <div class="legend">
+                <div class="legend-row"><span class="dot" style="background:var(--info)"></span> Upcoming <b>@Model.UpcomingSessions</b></div>
+                <div class="legend-row"><span class="dot" style="background:var(--warn)"></span> Ongoing <b>@Model.OngoingSessions</b></div>
+                <div class="legend-row"><span class="dot" style="background:var(--mute)"></span> Completed <b>@Model.CompletedSessions</b></div>
+            </div>
+        </div>
+    </div>
 
-
+    @* 4. Coverage ring — active members ÷ all members *@
+    <div class="card-r">
+        <div class="card-head">
+            <h2>Membership coverage</h2>
+            <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">@Model.ActivePlans active plans</span>
+        </div>
+        <div class="card-pad">
+            <div style="display:flex;align-items:center;gap:22px;margin-bottom:22px">
+                <div class="ring" style="--p:@Model.CoveragePercent">
+                    <div class="ring-inner">
+                        <div><strong>@Model.CoveragePercent%</strong><span>active</span></div>
+                    </div>
+                </div>
+                <p class="muted" style="margin:0;font-size:14px">
+                    <b style="color:var(--ink)">@Model.ActiveMembers</b> of @Model.TotalMembers members have a membership running today.
+                </p>
+            </div>
+            <div class="quick">
+                <a asp-controller="Members" asp-action="Index"><i class="bi bi-people"></i> Members</a>
+                <a asp-controller="Trainers" asp-action="Index"><i class="bi bi-person-badge"></i> Trainers</a>
+                <a asp-controller="Plans" asp-action="Index"><i class="bi bi-tags"></i> Plans</a>
+                <a asp-controller="Membership" asp-action="Index"><i class="bi bi-card-checklist"></i> Memberships</a>
+            </div>
+        </div>
+    </div>
+</div>

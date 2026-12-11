@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Route Gym</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/route.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="auth">
+        <aside class="auth-side">
+            <div class="brand">
+                <span class="brand-mark">R</span>
+                <span class="brand-text">
+                    <span class="brand-name">ROUTE</span>
+                    <span class="brand-sub">Gym Management</span>
+                </span>
+            </div>
+
+            <div class="auth-pitch">
+                <h2>Run your gym from one place.</h2>
+                <p>Members, trainers, plans and sessions — for the gym staff only.</p>
+                <ul>
+                    <li><span><i class="bi bi-people"></i></span> Members &amp; memberships</li>
+                    <li><span><i class="bi bi-calendar-week"></i></span> Trainers &amp; sessions</li>
+                    <li><span><i class="bi bi-graph-up"></i></span> Live dashboard</li>
+                </ul>
+            </div>
+
+            <div class="auth-foot"><strong>.NET Track</strong> Route Academy</div>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <partial name="_Toasts" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,34 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace GymMangmentSystem.ViewModels.Sessions
+{
+    public class UpdateSessionViewModel : IValidatableObject
+    {
+        [Required(ErrorMessage = "Description is required")]
+        [StringLength(200, MinimumLength = 3, ErrorMessage = "Description must be between 3 and 200 characters")]
+        public string Description { get; set; } = default!;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a trainer.")]
+        [Display(Name = "Trainer")]
+        public int TrainerId { get; set; }
+
+        [Required(ErrorMessage = "Start date is required")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Start Date & Time")]
+        public DateTime StartDate { get; set; }
+
+        [Required(ErrorMessage = "End date is required")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "End Date & Time")]
+        public DateTime EndDate { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (StartDate <= DateTime.Now)
+                yield return new ValidationResult("Start date must be in the future.", new[] { nameof(StartDate) });
+
+            if (EndDate <= StartDate)
+                yield return new ValidationResult("End date must be after the start date.", new[] { nameof(EndDate) });
+        }
+    }
+}

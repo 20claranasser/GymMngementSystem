@@ -2,7 +2,7 @@
 
 namespace GymMangmentSystem.Reprositories.Interfaces
 {
-    public interface ISessionRepository
+    public interface ISessionRepository : IGenericRepository<Session>
     {
         IEnumerable<Session> GetAllWithTrainer();
         Session? GetByIdWithTrainer(int id);

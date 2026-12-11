@@ -1,0 +1,27 @@
+@* Shows TempData["SuccessMessage"] / TempData["ErrorMessage"] once, after a redirect.
+   site.js closes them automatically. *@
+@{
+    var success = TempData["SuccessMessage"] as string;
+    var error = TempData["ErrorMessage"] as string;
+}
+@if (!string.IsNullOrEmpty(success) || !string.IsNullOrEmpty(error))
+{
+    <div class="toasts">
+        @if (!string.IsNullOrEmpty(success))
+        {
+            <div class="toast-r" role="status">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>@success</span>
+                <button type="button" aria-label="Close">&times;</button>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="toast-r error" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>@error</span>
+                <button type="button" aria-label="Close">&times;</button>
+            </div>
+        }
+    </div>
+}
