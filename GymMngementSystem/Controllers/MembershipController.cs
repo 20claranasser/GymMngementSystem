@@ -27,15 +27,18 @@ namespace GymMangmentSystem.Controllers
 
         // Display Create Form
         [HttpGet]
-        public async Task<IActionResult> Create(int? memberId, CancellationToken ct = default)
+        public async Task<IActionResult> Create(
+     int? memberId,
+     CancellationToken ct = default)
         {
-            // List Members
-            ViewBag.Members = new SelectList(await _membershipService.GetMembersForDropDownAsync(ct), "Id", "Name");
-            // List Plans
-            ViewBag.Plans = new SelectList(await _membershipService.GetPlansForDropDownAsync(ct), "Id", "Name'");
-            return View(new CreateMemberShipViewModel() { MemberId = memberId ?? 0 , StartDate = DateTime.Today});
-        }
+            await LoadDropdowns(ct);
 
+            return View(new CreateMemberShipViewModel()
+            {
+                MemberId = memberId ?? 0,
+                StartDate = DateTime.Today
+            });
+        }
         // Save Membership
         [HttpPost]
         [ValidateAntiForgeryToken]
