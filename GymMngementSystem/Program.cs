@@ -1,5 +1,9 @@
 using AutoMapper;
 using GymManagement.Repositories.Classes;
+using GymMangmentSystem.Entities;
+using GymMangmentSystem.Settings;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using GymMangmentSystem.Profiles;
 using GymMangmentSystem.Reprositories.Classes;
 using GymMangmentSystem.Reprositories.Interfaces;
@@ -16,7 +20,11 @@ namespace GymMangmentSystem
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllersWithViews();
+            // Every page needs a signed-in staff member unless it says [AllowAnonymous]
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AuthorizeFilter());
+            });
 
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 
@@ -37,6 +45,49 @@ namespace GymMangmentSystem
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IAttatchmentService, AttatchmentService>();
 
+            // Session module
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+
+            // Analytics (dashboard)
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+
+            // Email (Options pattern) — Password comes from user-secrets, not appsettings.json
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+            builder.Services.AddScoped<IMailService, MailService>();
+
+            // Identity
+            builder.Services.AddDbContext<GymIdentityDbContext>(options =>
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection")
+                )
+            );
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                // 5 wrong tries -> locked for 5 minutes
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<GymIdentityDbContext>()
+            .AddDefaultTokenProviders();
+
+            // Reset-password link lifetime (the CheckYourInbox page says 2 hours)
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+                options.TokenLifespan = TimeSpan.FromHours(2));
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
+                options.SlidingExpiration = true;
+            });
+
             builder.Services.AddAutoMapper(options =>
             {
                 options.AddProfile(new MappigProfile());
@@ -45,6 +96,9 @@ namespace GymMangmentSystem
             var app = builder.Build();
 
             await app.MigrationAndSeedData();
+
+            // Identity tables + roles + the two staff accounts (GymAdmin, FrontDesk)
+            await app.SeedIdentityAsync();
 
             using (var scope = app.Services.CreateScope())
             {
@@ -77,6 +131,8 @@ namespace GymMangmentSystem
 
             app.UseRouting();
 
+            // Who are you? must come before What can you do?
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
